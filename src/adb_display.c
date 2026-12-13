@@ -233,7 +233,13 @@ bool otg_android_query_api(const char *adb, const char *serial, int *api)
     HANDLE reader = NULL, writer = NULL, null_file = INVALID_HANDLE_VALUE;
     STARTUPINFOW startup = {0};
     PROCESS_INFORMATION process = {0};
-    char command[2 * (strlen(adb) + strlen(serial)) + 128];
+    const size_t adb_length = strlen(adb);
+    const size_t serial_length = strlen(serial);
+    if (adb_length > SIZE_MAX - serial_length) return false;
+    const size_t argument_length = adb_length + serial_length;
+    if (argument_length > (SIZE_MAX - 128) / 2) return false;
+    char *command = malloc(2 * argument_length + 128);
+    if (!command) return false;
     char *end = quote_arg(command, adb);
     memcpy(end, " -s ", 5); end += 5;
     end = quote_arg(end, serial);
@@ -298,6 +304,7 @@ windows_done:
     if (null_file != INVALID_HANDLE_VALUE) CloseHandle(null_file);
     if (reader) CloseHandle(reader);
     free(wide);
+    free(command);
     return success && parse_api_value(output, api);
 #else
     int output_pipe[2];

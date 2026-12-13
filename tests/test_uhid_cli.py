@@ -88,8 +88,13 @@ with (root / 'reports').open('w', buffering=1) as log:
             created.add(ident)
             log.write(json.dumps(['create', ident, name]) + '\n')
             if ident == 1:
-                control.sendall(b'\x02\x00')  # Fragmented keyboard LED output.
-                control.sendall(b'\x01\x00\x01\x00')
+                try:
+                    control.sendall(b'\x02\x00')  # Fragmented keyboard LED output.
+                    control.sendall(b'\x01\x00\x01\x00')
+                except (BrokenPipeError, ConnectionResetError):
+                    # Rejection and cancellation may close the UHID socket
+                    # between the two fragments while the bridge is cleaning up.
+                    break
         elif kind == 13:
             ident, size = struct.unpack('>HH', read(4)); data = read(size)
             assert ident in created and size == report_sizes[ident]
