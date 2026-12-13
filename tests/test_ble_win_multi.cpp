@@ -38,9 +38,10 @@ private slots:
         QVERIFY(valid_request(p, true));
         p.version = 2; QVERIFY(!valid_request(p, true)); p.version = 1;
         p.flags = Flag::online; QVERIFY(!valid_request(p, true)); p.flags = 0;
-        p.op = report; p.id = 2;
+        p.op = report; p.id = 2; p.length = static_cast<uint32_t>(ble_report_size(p.id));
         QVERIFY(valid_request(p, false));
-        p.length = 9; QVERIFY(!valid_request(p, false)); p.length = 8;
+        p.length = 9; QVERIFY(!valid_request(p, false));
+        p.length = static_cast<uint32_t>(ble_report_size(p.id));
         p.address = test_address; QVERIFY(!valid_request(p, false));
         p = Packet{}; p.op = Op::release;
         QVERIFY(valid_request(p, false));

@@ -31,7 +31,7 @@ static bool reg(void *ctx, uint16_t id, const uint8_t *desc, uint16_t size)
 static bool send_report(void *ctx, uint16_t id, const uint8_t *data, uint16_t size)
 {
     (void)ctx;
-    if (size != 8) return false;
+    if (size != ble_report_size(id)) return false;
     if (id == AOA_HID_ID_KEYBOARD) {
         for (unsigned i = 2; i < size; ++i)
             if ((data[0] & HID_MOD_LGUI) && data[i] == HID_KEY_BACKSPACE) { trace("back-shortcut"); break; }
