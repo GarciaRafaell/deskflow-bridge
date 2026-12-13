@@ -65,6 +65,7 @@ def read(n):
     return out
 created = set()
 pin_keys = set()
+send_led = False
 report_sizes = {1: 8, 2: 10, 3: 1, 4: 8, 5: 5}
 with (root / 'reports').open('w', buffering=1) as log:
     while True:
@@ -88,6 +89,8 @@ with (root / 'reports').open('w', buffering=1) as log:
             created.add(ident)
             log.write(json.dumps(['create', ident, name]) + '\n')
             if ident == 1:
+                send_led = True
+            if ident == 3 and send_led:
                 try:
                     control.sendall(b'\x02\x00')  # Fragmented keyboard LED output.
                     control.sendall(b'\x01\x00\x01\x00')
