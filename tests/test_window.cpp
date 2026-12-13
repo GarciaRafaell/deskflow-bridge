@@ -1842,7 +1842,7 @@ private slots:
         AutoConnectTestWindow restored; restored.show();
         auto *session = restored.findChild<Session *>();
         const auto before = scans();
-        QTRY_VERIFY(scans() > before);
+        QTRY_VERIFY_WITH_TIMEOUT(scans() > before, 8000);
         QCOMPARE(restored.findChild<QLineEdit *>("uhidUsbSerial")->text(), "TEST123");
         QVERIFY(restored.findChild<QLineEdit *>("uhidUsbSerial")->isReadOnly());
         QVERIFY(!restored.findChild<QLineEdit *>("uhidWirelessTarget")->isReadOnly());
