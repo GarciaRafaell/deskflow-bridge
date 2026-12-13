@@ -241,7 +241,7 @@ bool otg_android_query_api(const char *adb, const char *serial, int *api)
     char *command = malloc(2 * argument_length + 128);
     if (!command) return false;
     char *end = quote_arg(command, adb);
-    memcpy(end, " -s ", 5); end += 5;
+    memcpy(end, " -s ", 4); end += 4;
     end = quote_arg(end, serial);
     const char *suffix = " shell getprop ro.build.version.sdk";
     const size_t suffix_size = strlen(suffix);
